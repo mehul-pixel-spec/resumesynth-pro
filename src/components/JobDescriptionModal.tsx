@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { X, Sparkles, FileText, Trash2, ArrowRight, Check, Copy, Tag, RefreshCw, LayoutTemplate } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { X, FileText, Trash2, RefreshCw, Copy, Tag, LayoutTemplate } from 'lucide-react';
 import { countWords } from '../utils/atsEngine';
 import { PRESETS } from '../data/presets';
 
@@ -18,6 +18,8 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
 }) => {
   const [localText, setLocalText] = useState(jobDescription);
   const [copied, setCopied] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerButtonRef = useRef<HTMLButtonElement>(null);
 
   // Sync with prop when opened
   useEffect(() => {
@@ -26,21 +28,40 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
     }
   }, [isOpen, jobDescription]);
 
-  // Handle ESC and Ctrl+Enter keyboard shortcuts
+  // Focus first focusable element or textarea
+  useEffect(() => {
+    if (isOpen) {
+      const textarea = dialogRef.current?.querySelector('textarea') as HTMLTextAreaElement;
+      textarea?.focus();
+    }
+  }, [isOpen]);
+
+  // Handle ESC keyboard shortcut
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return;
       if (e.key === 'Escape') {
-        onClose();
-      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        onSave(localText);
+        // Allow ESC to close without warning
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, localText, onSave, onClose]);
+  }, [isOpen, onClose]);
+
+  // Trap focus in dialog
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleFocusTrap = (e: FocusEvent) => {
+      if (!dialogRef.current?.contains(e.target as Node)) {
+        e.preventDefault();
+        const focusable = triggerButtonRef.current || dialogRef.current?.querySelector('button');
+        (focusable as HTMLElement | null)?.focus();
+      }
+    };
+    document.addEventListener('focusin', handleFocusTrap);
+    return () => document.removeEventListener('focusin', handleFocusTrap);
+  }, [isOpen]);
 
   // Prevent body scrolling when modal is open
   useEffect(() => {
@@ -62,7 +83,7 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
   const detectedKeywords = useMemo(() => {
     if (!localText.trim()) return [];
     const techPatterns = [
-      'react', 'typescript', 'javascript', 'python', 'java', 'golang', 'go', 'rust', 'c\\+\\+', 'c#',
+      'react', 'typescript', 'javascript', 'python', 'java', 'golang', 'go', 'rust', 'c++', 'c#',
       'node', 'express', 'django', 'fastapi', 'spring', 'graphql', 'rest', 'api', 'microservices',
       'docker', 'kubernetes', 'aws', 'gcp', 'azure', 'terraform', 'ci/cd', 'sql', 'postgresql', 'mysql',
       'mongodb', 'redis', 'kafka', 'git', 'linux', 'testing', 'jest', 'agile', 'scrum'
@@ -72,7 +93,7 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
     techPatterns.forEach(pattern => {
       const regex = new RegExp(`\\b${pattern}\\b`, 'i');
       if (regex.test(lower)) {
-        found.add(pattern.replace('\\+\\+', '++'));
+        found.add(pattern.replace('++', '++'));
       }
     });
     return Array.from(found).slice(0, 12);
@@ -115,6 +136,16 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
     }
   };
 
+  const handleSaveAndClose = () => {
+    onSave(localText);
+    onClose();
+  };
+
+  const handleClose = () => {
+    onSave(localText);
+    onClose();
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -122,112 +153,115 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="jd-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
+      aria-describedby="jd-modal-desc"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm"
     >
-      <div className="relative w-full max-w-5xl h-[92vh] max-h-[900px] flex flex-col rounded-2xl border border-white/15 bg-[#080d1a] shadow-2xl overflow-hidden transition-all text-slate-100 jd-modal-surface">
-        {/* Top Header Bar */}
-        <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4 bg-black/40">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shadow-xs">
-              <FileText className="w-5 h-5" aria-hidden="true" />
+      <div
+        ref={dialogRef}
+        className="relative w-full max-w-5xl max-h-[90vh] flex flex-col rounded-xl border paper-border paper-surface shadow-xl overflow-hidden"
+      >
+        {/* Header - Editorial Eyebrow + Heading */}
+        <div className="px-6 py-4 border-b paper-border flex items-center justify-between gap-4 bg-[var(--paper-subtle)]">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)]">
+                Expanded Editor · Job Specification
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 id="jd-modal-title" className="font-display text-lg font-bold text-white tracking-tight">
-                  Target Job Description Studio
-                </h3>
-                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold uppercase bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                  Focused Editor
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                Paste or refine role requirements for precise keyword matching and ATS scoring.
-              </p>
-            </div>
+            <h3 id="jd-modal-title" className="font-serif text-xl sm:text-2xl font-bold text-[var(--ink-solid)]">
+              Job Description & Competence Spec
+            </h3>
+            <p id="jd-modal-desc" className="text-xs text-[var(--ink-mutral)]">
+              Paste the complete job post to ensure precise keyword extraction and role alignment scoring.
+            </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => {
-                onSave(localText);
-                onClose();
-              }}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-sm flex items-center gap-2 cursor-pointer active:scale-95"
-              title="Save and Apply (Ctrl+Enter)"
+              ref={triggerButtonRef}
+              onClick={handleSaveAndClose}
+              className="px-5 py-2.5 border paper-border text-xs font-mono text-[var(--ink-solid)] hover:bg-[var(--paper-surface)] transition"
+              title="Save and close"
             >
-              <span>Save & Apply</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              Save
             </button>
 
             <button
               type="button"
-              onClick={onClose}
-              className="min-h-[40px] min-w-[40px] p-2 rounded-xl border border-white/10 bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 hover:text-white transition flex items-center justify-center cursor-pointer"
+              onClick={handleClose}
+              className="px-4 py-2.5 rounded-xl bg-[var(--vermilion)] hover:opacity-95 text-white font-mono text-xs uppercase tracking-wider font-bold transition flex items-center gap-2 cursor-pointer shadow-sm active:scale-95"
               aria-label="Close dialog (Escape)"
               title="Close (Escape)"
             >
-              <X className="w-5 h-5" aria-hidden="true" />
+              <span>Close</span>
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
 
         {/* Toolbar & Live Statistics */}
-        <div className="px-6 py-2.5 border-b border-white/[0.08] bg-black/20 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="px-6 py-2.5 border-b paper-border flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[var(--ink-muted)]">
           {/* Quick Tools */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handlePasteFromClipboard}
-              className="px-3 py-1.5 rounded-lg border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 transition font-medium flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border paper-border hover:bg-[var(--paper-surface)] transition flex items-center gap-1.5 cursor-pointer"
               title="Paste from clipboard"
             >
-              <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+              <Copy className="w-3.5 h-3.5 text-[var(--vermilion)]" />
               <span>Paste Clipboard</span>
             </button>
 
             <button
               type="button"
               onClick={handleCleanWhitespace}
-              className="px-3 py-1.5 rounded-lg border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 transition font-medium flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border paper-border hover:bg-[var(--paper-surface)] transition flex items-center gap-1.5 cursor-pointer"
               title="Clean formatting and excessive whitespace"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-slate-400" />
-              <span>Clean Whitespace</span>
+              <RefreshCw className="w-3.5 h-3.5 text-[var(--ink-faint)]" />
+              <span>Clean</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyText}
-              className="px-3 py-1.5 rounded-lg border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 transition font-medium flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border paper-border hover:bg-[var(--paper-surface)] transition flex items-center gap-1.5 cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
-              <span>{copied ? 'Copied' : 'Copy'}</span>
+              {copied ? (
+                <span className="text-[var(--match-green)]">✓ Copied</span>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5 text-[var(--ink-faint)]" />
+                  <span>Copy</span>
+                </>
+              )}
             </button>
 
             {/* Sample Templates Dropdown */}
-            <div className="flex items-center gap-1 pl-2 border-l border-white/10">
-              <span className="text-[11px] text-slate-400 flex items-center gap-1">
+            <div className="flex items-center gap-1 pl-2 border-l paper-border">
+              <span className="text-xs text-[var(--ink-muted)] flex items-center gap-1.5">
                 <LayoutTemplate className="w-3.5 h-3.5" /> Sample:
               </span>
               <button
                 type="button"
                 onClick={() => handleLoadTemplate('backend')}
-                className="px-2 py-1 rounded text-[11px] hover:bg-white/10 text-slate-300 font-medium"
+                className="px-2 py-0.5 rounded text-xs hover:bg-[var(--paper-surface)] font-medium"
               >
                 Backend
               </button>
               <button
                 type="button"
                 onClick={() => handleLoadTemplate('data')}
-                className="px-2 py-1 rounded text-[11px] hover:bg-white/10 text-slate-300 font-medium"
+                className="px-2 py-0.5 rounded text-xs hover:bg-[var(--paper-surface)] font-medium"
               >
                 Data
               </button>
               <button
                 type="button"
                 onClick={() => handleLoadTemplate('fullstack')}
-                className="px-2 py-1 rounded text-[11px] hover:bg-white/10 text-slate-300 font-medium"
+                className="px-2 py-0.5 rounded text-xs hover:bg-[var(--paper-surface)] font-medium"
               >
                 Fullstack
               </button>
@@ -235,17 +269,17 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
           </div>
 
           {/* Metrics Pill */}
-          <div className="flex items-center gap-3 font-mono text-[11px] text-slate-300">
+          <div className="flex items-center gap-3">
             <span>{wordCount} words</span>
-            <span className="text-white/20">•</span>
+            <span className="text-[var(--rule-strong)]">|</span>
             <span>{charCount} chars</span>
-            <span className="text-white/20">•</span>
+            <span className="text-[var(--rule-strong)]">|</span>
             <span>~{readTimeMinutes} min read</span>
             {localText.trim() && (
               <button
                 type="button"
                 onClick={() => setLocalText('')}
-                className="text-rose-400 hover:text-rose-300 transition pl-2 flex items-center gap-1"
+                className="hover:text-[var(--gap-ochre)] cursor-pointer"
                 title="Clear all text"
               >
                 <Trash2 className="w-3.5 h-3.5" /> Clear
@@ -256,42 +290,44 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
 
         {/* Central Editor Area */}
         <div className="flex-1 flex flex-col p-6 min-h-0 overflow-hidden">
+          <label htmlFor="jd-textarea-modal" className="sr-only">Target Job Description</label>
           <textarea
+            id="jd-textarea-modal"
             value={localText}
             onChange={(e) => setLocalText(e.target.value)}
-            placeholder="Paste your target job description, qualifications, and role requirements here..."
-            className="w-full flex-1 p-5 rounded-xl bg-black/50 border border-white/15 text-slate-100 font-mono text-sm leading-relaxed resize-none focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 overflow-y-auto jd-modal-textarea"
+            placeholder="Paste your target job requirements, qualifications, and role responsibilities here..."
+            className="w-full flex-1 p-5 rounded-lg bg-transparent border paper-border text-xs font-mono text-[var(--ink-solid)] leading-relaxed resize-none focus:outline-none focus:border-[var(--vermilion)] focus:ring-1 focus:ring-[var(--vermilion)] overflow-y-auto"
             autoFocus
           />
         </div>
 
-        {/* Bottom Detected Keywords Rail */}
-        <div className="px-6 py-3.5 border-t border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+        {/* Footer: Detected Keywords Rail */}
+        <div className="px-6 py-3.5 border-t paper-border flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 overflow-x-auto py-0.5">
-            <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1.5 shrink-0">
-              <Tag className="w-3.5 h-3.5 text-blue-400" />
-              Detected Technologies ({detectedKeywords.length}):
+            <span className="text-xs font-mono text-[var(--ink-muted)] flex items-center gap-1.5 shrink-0">
+              <Tag className="w-3.5 h-3.5" />
+              Detected Terms ({detectedKeywords.length}):
             </span>
             {detectedKeywords.length > 0 ? (
               <div className="flex flex-wrap items-center gap-1.5">
                 {detectedKeywords.map(kw => (
                   <span
                     key={kw}
-                    className="px-2 py-0.5 rounded-md bg-blue-500/15 border border-blue-500/30 text-blue-300 font-mono text-[11px] uppercase tracking-wider font-semibold"
+                    className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--vermilion-subtle)] border border-[var(--vermilion)]/30 text-[var(--vermilion)] uppercase tracking-wide"
                   >
                     {kw}
                   </span>
                 ))}
               </div>
             ) : (
-              <span className="text-[11px] text-slate-500 italic">
-                Paste a job posting above to automatically preview required technologies.
+              <span className="text-xs font-mono text-[var(--ink-faint)] italic">
+                Paste a job posting above to preview detected technologies.
               </span>
             )}
           </div>
 
-          <div className="text-[11px] text-slate-400 shrink-0">
-            Press <kbd className="px-1.5 py-0.5 rounded bg-white/10 font-mono text-white text-[10px]">Ctrl+Enter</kbd> to save
+          <div className="text-xs font-mono text-[var(--ink-faint)]">
+            Press <kbd className="px-1.5 py-0.5 rounded bg-[var(--paper-subtle)] border paper-border text-[var(--ink-solid)] text-[10px]">Enter</kbd> to save
           </div>
         </div>
       </div>
