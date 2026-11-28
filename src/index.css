@@ -20,6 +20,11 @@
     --gap-ochre: #B86B12;
     --gap-ochre-subtle: #FAF3E8;
 
+    /* Resume Analysis Workspace Accent */
+    --workspace-accent: #0F766A;
+    --workspace-accent-subtle: #E0F2F1;
+    --workspace-accent-contrast: #FFFFFF;
+
     --font-serif: 'Fraunces', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
@@ -42,6 +47,11 @@
     --match-green-subtle: #12281D;
     --gap-ochre: #E08E28;
     --gap-ochre-subtle: #2E2010;
+
+    /* Resume Analysis Workspace Accent */
+    --workspace-accent: #8FB68F;
+    --workspace-accent-subtle: #182518;
+    --workspace-accent-contrast: #FFFFFF;
   }
 
   body {
