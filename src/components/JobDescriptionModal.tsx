@@ -83,7 +83,7 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
   const detectedKeywords = useMemo(() => {
     if (!localText.trim()) return [];
     const techPatterns = [
-      'react', 'typescript', 'javascript', 'python', 'java', 'golang', 'go', 'rust', 'c++', 'c#',
+      'react', 'typescript', 'javascript', 'python', 'java', 'golang', 'go', 'rust', 'c\\+\\+', 'c#',
       'node', 'express', 'django', 'fastapi', 'spring', 'graphql', 'rest', 'api', 'microservices',
       'docker', 'kubernetes', 'aws', 'gcp', 'azure', 'terraform', 'ci/cd', 'sql', 'postgresql', 'mysql',
       'mongodb', 'redis', 'kafka', 'git', 'linux', 'testing', 'jest', 'agile', 'scrum'
@@ -93,7 +93,7 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
     techPatterns.forEach(pattern => {
       const regex = new RegExp(`\\b${pattern}\\b`, 'i');
       if (regex.test(lower)) {
-        found.add(pattern.replace('++', '++'));
+        found.add(pattern.replace(/\\+\\+/g, '++'));
       }
     });
     return Array.from(found).slice(0, 12);
