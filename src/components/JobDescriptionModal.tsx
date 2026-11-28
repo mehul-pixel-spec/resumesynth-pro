@@ -171,7 +171,7 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
             <h3 id="jd-modal-title" className="font-serif text-xl sm:text-2xl font-bold text-[var(--ink-solid)]">
               Job Description & Competence Spec
             </h3>
-            <p id="jd-modal-desc" className="text-xs text-[var(--ink-mutral)]">
+            <p id="jd-modal-desc" className="text-xs text-[var(--ink-muted)]">
               Paste the complete job post to ensure precise keyword extraction and role alignment scoring.
             </p>
           </div>
