@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Download, Copy, Check, Printer, FileText, Layout, Eye, Sparkles } from 'lucide-react';
+import { ResumeRenderer } from './ResumeRenderer';
 
 interface ResumeEditorLivePreviewProps {
   resumeText: string;
@@ -35,9 +36,6 @@ export const ResumeEditorLivePreview: React.FC<ResumeEditorLivePreviewProps> = (
       console.error(e);
     }
   };
-
-  // Convert raw text into styled paragraph sections
-  const lines = resumeText.split('\n');
 
   return (
     <article
@@ -136,63 +134,12 @@ export const ResumeEditorLivePreview: React.FC<ResumeEditorLivePreviewProps> = (
 
         {/* Right: Printed Paper Replica */}
         <div className="lg:col-span-7">
-          <div
-            id="printable-resume"
-            className="border-2 border-[var(--ink-solid)] bg-white text-[#111111] p-6 sm:p-10 shadow-md font-sans text-xs leading-relaxed max-w-full overflow-x-auto min-h-[550px]"
-          >
-            {/* Specimen Letterhead */}
-            <div className="border-b-2 border-black pb-4 mb-5 flex justify-between items-start">
-              <div>
-                <h3 className="font-serif text-2xl font-bold tracking-tight text-black uppercase">
-                  {lines[0] || 'CANDIDATE NAME'}
-                </h3>
-                <p className="font-mono text-[11px] text-gray-700 mt-0.5">
-                  {lines[1] || 'Senior Software Engineer · San Francisco, CA · portfolio.dev'}
-                </p>
-              </div>
-              <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-black bg-gray-100">
-                A4 Format
-              </span>
-            </div>
-
-            {/* Resume Content Body */}
-            <div className="space-y-3 font-sans text-[12px] text-gray-800">
-              {lines.slice(2).map((line, idx) => {
-                const trimmed = line.trim();
-                if (!trimmed) return <div key={idx} className="h-1" />;
-
-                // Heading detection
-                if (trimmed.startsWith('#') || trimmed.toUpperCase() === trimmed && trimmed.length < 35 && !trimmed.startsWith('-')) {
-                  return (
-                    <h4
-                      key={idx}
-                      className="font-serif text-xs uppercase tracking-widest font-bold text-black border-b border-gray-300 pb-1 mt-4"
-                    >
-                      {trimmed.replace(/^#+\s*/, '')}
-                    </h4>
-                  );
-                }
-
-                // Bullet point detection
-                if (trimmed.startsWith('-') || trimmed.startsWith('•')) {
-                  return (
-                    <div key={idx} className="flex items-start gap-2 pl-2">
-                      <span className="text-black font-bold">▪</span>
-                      <p className="leading-relaxed">
-                        {trimmed.replace(/^[-•]\s*/, '')}
-                      </p>
-                    </div>
-                  );
-                }
-
-                return (
-                  <p key={idx} className="leading-relaxed">
-                    {trimmed}
-                  </p>
-                );
-              })}
-            </div>
-          </div>
+          <ResumeRenderer
+            resumeText={resumeText}
+            template={template}
+            pageSize="A4"
+            showPageLabel={true}
+          />
         </div>
 
       </div>

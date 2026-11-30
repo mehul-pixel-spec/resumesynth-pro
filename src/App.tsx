@@ -482,8 +482,8 @@ const MainAppContent: React.FC = () => {
         isOpen={isExportOpen}
         onClose={() => setIsExportOpen(false)}
         resumeText={resumeText}
-        analysis={analysisResult}
-        role={targetRole}
+        activeTemplate={activeTemplate}
+        targetRole={targetRole}
       />
 
       {/* Auth Entry Modal (Sign Up / Log In / Forgot Password) */}
