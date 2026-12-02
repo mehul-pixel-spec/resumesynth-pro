@@ -76,10 +76,11 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
           {/* Profile Form */}
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
+              <label htmlFor="settings-email" className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
                 Registered Email (Identifier)
               </label>
               <input
+                id="settings-email"
                 type="email"
                 disabled
                 value={user.email}
@@ -88,10 +89,11 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
+              <label htmlFor="settings-fullname" className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
                 Full Name
               </label>
               <input
+                id="settings-fullname"
                 type="text"
                 required
                 value={fullName}
@@ -102,10 +104,11 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
+                <label htmlFor="settings-targetrole" className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
                   Target Role
                 </label>
                 <input
+                  id="settings-targetrole"
                   type="text"
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
@@ -115,10 +118,11 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({ isOpen, on
               </div>
 
               <div>
-                <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
+                <label htmlFor="settings-location" className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
                   City / Location
                 </label>
                 <input
+                  id="settings-location"
                   type="text"
                   value={countryCity}
                   onChange={(e) => setCountryCity(e.target.value)}

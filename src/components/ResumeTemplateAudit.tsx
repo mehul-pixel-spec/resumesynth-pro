@@ -523,7 +523,7 @@ export const ResumeTemplateAudit: React.FC<ResumeTemplateAuditProps> = ({
               <Target className="w-5 h-5 text-[var(--vermilion)]" aria-hidden="true" />
               What to Change First (Top 3)
             </h3>
-            <ol className="space-y-3" role="list">
+            <ol className="space-y-3">
               {topActions.map((issue, index) => {
                 const styles = SEVERITY_STYLES[issue.severity];
                 return (

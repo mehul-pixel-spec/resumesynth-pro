@@ -122,10 +122,10 @@ export const OnboardingScreen: React.FC = () => {
 
           {/* Current Status */}
           <div>
-            <label className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-2">
+            <label htmlFor="onb-status" className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-2">
               Current Career Position
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs" id="onb-status" role="radiogroup" aria-label="Current career position">
               {[
                 { id: 'student', label: 'Student' },
                 { id: 'working_professional', label: 'Employed' },
@@ -136,6 +136,8 @@ export const OnboardingScreen: React.FC = () => {
                   key={st.id}
                   type="button"
                   onClick={() => setCurrentStatus(st.id)}
+                  role="radio"
+                  aria-checked={currentStatus === st.id}
                   className={`p-2.5 border text-center transition cursor-pointer ${
                     currentStatus === st.id
                       ? 'border-[var(--ink-solid)] bg-[var(--ink-solid)] text-[var(--paper-bg)] font-bold'

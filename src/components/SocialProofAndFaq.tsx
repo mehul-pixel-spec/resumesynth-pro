@@ -57,7 +57,7 @@ export const SocialProofAndFaq: React.FC = () => {
             <div key={idx} className="border-l-2 border-[var(--ink-solid)] pl-4 space-y-3">
               <Quote className="w-5 h-5 text-[var(--vermilion)] opacity-60" />
               <p className="font-serif italic text-sm text-[var(--ink-solid)] leading-relaxed">
-                "{t.quote}"
+                &ldquo;{t.quote}&rdquo;
               </p>
               <div className="font-mono text-xs text-[var(--ink-muted)] pt-1">
                 <span className="font-bold text-[var(--ink-solid)]">{t.author}</span> · {t.role} ({t.firm})

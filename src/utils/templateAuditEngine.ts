@@ -33,9 +33,9 @@ const STANDARD_SECTIONS = [
 const CONTACT_PATTERNS = {
   email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/,
   phone: /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b/,
-  linkedin: /linkedin\.com\/in\/[A-Za-z0-9\-_]+/i,
-  github: /github\.com\/[A-Za-z0-9\-_]+/i,
-  website: /\b(?:https?:\/\/)?(?:www\.)?[A-Za-z0-9\-]+\.[A-Za-z]{2,}(?:\/[^\s]*)?\b/i,
+  linkedin: /linkedin\.com\/in\/[A-Za-z0-9_-]+/i,
+  github: /github\.com\/[A-Za-z0-9_-]+/i,
+  website: /\b(?:https?:\/\/)?(?:www\.)?[A-Za-z0-9-]+\.[A-Za-z]{2,}(?:\/[^\s]*)?\b/i,
 };
 
 const SECTION_KEYWORDS: Record<TemplateAuditCategory, string[]> = {
@@ -485,16 +485,13 @@ function checkRoleAlignment(
   const matchRatio = matchedKeywords.length / totalTerms;
   const score = Math.min(100, Math.round(matchRatio * 100));
 
-  let explanation = '';
-  if (score >= 80) {
-    explanation = 'Strong alignment with job requirements. Most core keywords present.';
-  } else if (score >= 60) {
-    explanation = 'Moderate alignment. Several key requirements are missing from the resume.';
-  } else {
-    explanation = 'Low alignment. The resume lacks many core requirements from the job description.';
-  }
+  const _explanation = score >= 80
+    ? 'Strong alignment with job requirements. Most core keywords present.'
+    : score >= 60
+      ? 'Moderate alignment. Several key requirements are missing from the resume.'
+      : 'Low alignment. The resume lacks many core requirements from the job description.';
 
-  return { issues, score, explanation };
+  return { issues, score, explanation: _explanation };
 }
 
 function checkMarketReadiness(

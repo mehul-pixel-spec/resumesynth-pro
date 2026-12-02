@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Download, Copy, Check, Printer, FileText, Layout, Eye, Sparkles } from 'lucide-react';
+import { Download, Copy, Check } from 'lucide-react';
 import { ResumeRenderer } from './ResumeRenderer';
 
 interface ResumeEditorLivePreviewProps {
   resumeText: string;
   onResumeTextChange: (newText: string) => void;
-  keywordsToHighlight?: string[];
+  _keywordsToHighlight?: string[];
   onExport: () => void;
   activeTemplate?: 'editorial' | 'compact' | 'classic';
   onSelectTemplate?: (tpl: 'editorial' | 'compact' | 'classic') => void;
@@ -14,7 +14,7 @@ interface ResumeEditorLivePreviewProps {
 export const ResumeEditorLivePreview: React.FC<ResumeEditorLivePreviewProps> = ({
   resumeText,
   onResumeTextChange,
-  keywordsToHighlight = [],
+  _keywordsToHighlight = [],
   onExport,
   activeTemplate = 'editorial',
   onSelectTemplate
@@ -53,7 +53,7 @@ export const ResumeEditorLivePreview: React.FC<ResumeEditorLivePreviewProps> = (
             Real-Time Typeset Resume Specimen
           </h2>
           <p className="text-xs text-[var(--ink-muted)] mt-1">
-            Standard 8.5" × 11" printable geometry with verified ATS keyword highlighting.
+            Standard 8.5&rdquo; &times; 11&rdquo; printable geometry with verified ATS keyword highlighting.
           </p>
         </div>
 

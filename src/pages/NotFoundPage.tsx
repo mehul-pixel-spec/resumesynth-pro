@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Home, ArrowLeft, Search } from 'lucide-react';
+import { Home, ArrowLeft } from 'lucide-react';
 
 export const NotFoundPage: React.FC = () => {
   return (
@@ -13,8 +13,8 @@ export const NotFoundPage: React.FC = () => {
           Page not found
         </h1>
         <p className="text-[var(--ink-muted)] leading-relaxed mb-8">
-          The page you're looking for doesn't exist or has been moved.
-          Let's get you back on track.
+          The page you&apos;re looking for doesn&apos;t exist or has been moved.
+          Let&apos;s get you back on track.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link

@@ -112,7 +112,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <strong className="text-[var(--match-green)]">{score}% Fit</strong>
         </div>
         <p className="text-[10px] text-[var(--ink-faint)]">
-          Press '[' or Ctrl+B to toggle shelf
+          Press &lsquo;[&rsquo; or Ctrl+B to toggle shelf
         </p>
       </div>
     </aside>

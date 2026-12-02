@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, ShieldAlert, FileText, ArrowRight, Check } from 'lucide-react';
+import { X } from 'lucide-react';
 import { CURRENT_TERMS_VERSION } from './authUtils';
 
 interface LegalModalProps {
@@ -49,7 +49,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ type, onClose }) => {
               <section className="space-y-2">
                 <h3 className="font-serif text-base font-bold text-[var(--ink-solid)]">1. Acceptance of Terms</h3>
                 <p>
-                  By accessing, creating an account with, or utilizing the services provided by Resume Synth ("Platform", "we", "our"), you ("User", "Candidate") unconditionally agree to be bound by these Terms and Conditions. If you do not consent, you must immediately terminate platform access.
+                  By accessing, creating an account with, or utilizing the services provided by Resume Synth (&ldquo;Platform&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;), you (&ldquo;User&rdquo;, &ldquo;Candidate&rdquo;) unconditionally agree to be bound by these Terms and Conditions. If you do not consent, you must immediately terminate platform access.
                 </p>
               </section>
 

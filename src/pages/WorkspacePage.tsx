@@ -134,7 +134,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
       <ResumeEditorLivePreview
         resumeText={resumeText}
         onResumeTextChange={onResumeChange}
-        keywordsToHighlight={analysisResult.matched.map((m: any) => m.term)}
+        _keywordsToHighlight={analysisResult.matched.map((m: any) => m.term)}
         onExport={() => {}} // handled by parent
         activeTemplate={activeTemplate}
         onSelectTemplate={onSelectTemplate}

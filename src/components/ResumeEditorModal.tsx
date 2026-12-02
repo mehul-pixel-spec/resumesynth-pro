@@ -348,7 +348,6 @@ export const ResumeEditorModal: React.FC<ResumeEditorModalProps> = ({
             onChange={(e) => setLocalText(e.target.value)}
             placeholder="Paste your markdown resume, job history, and technical achievements here..."
             className="w-full flex-1 p-5 rounded-lg bg-transparent border paper-border text-xs font-mono text-[var(--ink-solid)] leading-relaxed resize-none focus:outline-none focus:border-[var(--vermilion)] focus:ring-1 focus:ring-[var(--vermilion)] overflow-y-auto"
-            autoFocus
           />
         </div>
 

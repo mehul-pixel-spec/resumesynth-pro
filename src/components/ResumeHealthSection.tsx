@@ -58,9 +58,9 @@ export const ResumeHealthSection: React.FC<ResumeHealthSectionProps> = ({
                 key={issue.id}
                 className="border paper-border paper-surface transition hover:border-[var(--ink-muted)]"
               >
-                <div
+                <button
                   onClick={() => setExpandedIndex(isExpanded ? null : idx)}
-                  className="p-4 flex items-center justify-between cursor-pointer bg-[var(--paper-subtle)]"
+                  className="p-4 flex items-center justify-between cursor-pointer bg-[var(--paper-subtle)] w-full text-left"
                 >
                   <div className="flex items-center gap-3">
                     <span
@@ -83,7 +83,7 @@ export const ResumeHealthSection: React.FC<ResumeHealthSectionProps> = ({
                     </span>
                     {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </div>
-                </div>
+                </button>
 
                 {isExpanded && (
                   <div className="p-4 sm:p-5 border-t paper-border space-y-3 text-xs">

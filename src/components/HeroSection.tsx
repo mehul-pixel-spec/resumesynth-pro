@@ -91,12 +91,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     key={preset.id}
                     type="button"
                     onClick={() => onSelectPreset(preset.id)}
+                    role="tab"
                     className={`px-3.5 py-1.5 text-xs font-mono transition-all border cursor-pointer ${
                       isSelected
                         ? 'border-[var(--vermilion)] bg-[var(--vermilion)] text-white shadow-xs font-semibold'
                         : 'paper-border paper-surface text-[var(--ink-solid)] hover:border-[var(--ink-muted)]'
                     }`}
-                    aria-pressed={isSelected}
+                    aria-selected={isSelected}
                   >
                     {preset.label}
                   </button>
@@ -136,7 +137,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   Draft Input (Unquantified):
                 </span>
                 <p className="font-serif italic text-xs text-[var(--ink-muted)] leading-relaxed">
-                  "Worked on backend microservices and helped team speed up database query performance with Docker and caching."
+                  &ldquo;Worked on backend microservices and helped team speed up database query performance with Docker and caching.&rdquo;
                 </p>
               </div>
 

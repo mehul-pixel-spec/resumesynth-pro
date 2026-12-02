@@ -33,24 +33,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Load existing session on boot
   useEffect(() => {
+    let mounted = true;
     try {
       const sessionRaw = localStorage.getItem(ACTIVE_SESSION_KEY) || sessionStorage.getItem(ACTIVE_SESSION_KEY);
-      if (sessionRaw) {
+      if (sessionRaw && mounted) {
         const parsed = JSON.parse(sessionRaw) as UserProfile;
         setUser(parsed);
-        // Check if terms version changed
-        if (parsed.termsVersionAccepted !== CURRENT_TERMS_VERSION) {
-          setNeedsTermsReview(true);
-        } else if (!parsed.onboardingCompleted) {
-          setNeedsOnboarding(true);
-        }
       }
     } catch (e) {
       console.error("Failed to restore session", e);
     } finally {
-      setIsLoading(false);
+      if (mounted) setIsLoading(false);
     }
+    return () => { mounted = false; };
   }, []);
+
+  // Derived state: check terms/onboarding after user is set
+  useEffect(() => {
+    if (user) {
+      if (user.termsVersionAccepted !== CURRENT_TERMS_VERSION) {
+        setNeedsTermsReview(true);
+      } else if (!user.onboardingCompleted) {
+        setNeedsOnboarding(true);
+      } else {
+        setNeedsTermsReview(false);
+        setNeedsOnboarding(false);
+      }
+    }
+  }, [user]);
 
   const getStoredAccounts = (): Record<string, StoredAccount> => {
     try {
@@ -146,12 +156,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const key = mock.email.toLowerCase();
 
     // Link existing if exists
-    let existing = accounts[key];
+    const existing = accounts[key];
     if (existing) {
-      existing.avatarUrl = existing.avatarUrl || mock.avatar;
-      accounts[key] = existing;
+      const updatedAccount = { ...existing, avatarUrl: existing.avatarUrl || mock.avatar };
+      accounts[key] = updatedAccount;
       saveStoredAccounts(accounts);
-      persistSession(existing, true);
+      persistSession(updatedAccount, true);
       return { success: true };
     }
 

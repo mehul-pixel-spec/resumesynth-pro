@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useContext, createContext } from '
 import { RouterProvider, createBrowserRouter, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { PRESETS } from './data/presets';
 import { runAtsAnalysis, detectQualityIssues, generateInterviewQuestions } from './utils/atsEngine';
-import { JobApplication, UploadedResumeTemplate } from './types';
+import { JobApplication, UploadedResumeTemplate, AnalysisResult, QualityIssue, InterviewQuestion, PresetData } from './types';
 
 // Auth System
 import { AuthProvider, useAuth } from './auth/AuthContext';
@@ -48,7 +48,7 @@ interface AppContextType {
   // Preset & Editor State
   selectedPresetId: string;
   setSelectedPresetId: (id: string) => void;
-  activePreset: any;
+  activePreset: PresetData;
   jobDescription: string;
   setJobDescription: (text: string) => void;
   resumeText: string;
@@ -58,9 +58,9 @@ interface AppContextType {
   onRunAnalysis: () => void;
   isAnalyzing: boolean;
   // Analysis Results
-  analysisResult: any;
-  qualityIssues: any[];
-  interviewQuestions: any[];
+  analysisResult: AnalysisResult | null;
+  qualityIssues: QualityIssue[];
+  interviewQuestions: InterviewQuestion[];
   // Template State
   activeTemplate: 'editorial' | 'compact' | 'classic';
   setActiveTemplate: (id: string) => void;
@@ -230,7 +230,7 @@ const RouterInner: React.FC = () => {
       isDark={isDark}
       onToggleTheme={() => setIsDark(!isDark)}
       activePresetName={activePreset.label}
-      score={analysisResult.overall}
+      score={analysisResult?.overall ?? 0}
       activeRoute={activeRoute}
       onNavigate={handleNavigate}
       onOpenAuth={onOpenAuth}

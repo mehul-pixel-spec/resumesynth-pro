@@ -2,17 +2,12 @@ import React, { useState } from 'react';
 import { useAuth } from './AuthContext';
 import { evaluatePasswordStrength, calculateAge } from './authUtils';
 import { LegalModal } from './LegalModal';
-import { 
-  X, 
-  Eye, 
-  EyeOff, 
-  ArrowRight, 
-  Check, 
-  AlertCircle, 
-  ShieldCheck, 
-  Lock,
-  Sparkles,
-  ExternalLink
+import {
+  X,
+  Eye,
+  EyeOff,
+  Check,
+  AlertCircle,
 } from 'lucide-react';
 
 interface AuthModalProps {
@@ -37,9 +32,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [dob, setDob] = useState('');
   const [phoneCountryCode, setPhoneCountryCode] = useState('+91');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [currentStatus, setCurrentStatus] = useState<any>('working_professional');
-  const [targetRole, setTargetRole] = useState('');
-  const [countryCity, setCountryCity] = useState('');
+  const [currentStatus, setCurrentStatus] = useState<'student' | 'working_professional' | 'job_seeker' | 'other'>('working_professional');
+  const [_targetRole, _setTargetRole] = useState('');
+  const [_countryCity, _setCountryCity] = useState('');
   const [termsAgreed, setTermsAgreed] = useState(false);
   const [productUpdates, setProductUpdates] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -134,8 +129,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       phoneCountryCode,
       phoneNumber: phoneNumber.trim(),
       currentStatus,
-      targetRole: targetRole.trim(),
-      countryCity: countryCity.trim(),
+      targetRole: _targetRole.trim(),
+      countryCity: _countryCity.trim(),
       productUpdates,
       termsAccepted: false
     });
@@ -554,12 +549,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                   {/* Current Status */}
                   <div>
-                    <label className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
+                    <label htmlFor="current-status" className="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-solid)] font-semibold mb-1">
                       Current Professional Status
                     </label>
                     <select
+                      id="current-status"
                       value={currentStatus}
-                      onChange={(e) => setCurrentStatus(e.target.value)}
+                      onChange={(e) => setCurrentStatus(e.target.value as 'student' | 'working_professional' | 'job_seeker' | 'other')}
                       className="w-full p-2 border paper-border paper-surface text-xs font-mono text-[var(--ink-solid)] outline-none cursor-pointer"
                     >
                       <option value="student">Student / Recent Graduate</option>

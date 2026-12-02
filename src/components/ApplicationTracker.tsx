@@ -84,8 +84,9 @@ export const ApplicationTracker: React.FC<ApplicationTrackerProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
             <div>
-              <label className="block uppercase tracking-wider text-[var(--ink-faint)] mb-1">Company Entity:</label>
+              <label htmlFor="app-company" className="block uppercase tracking-wider text-[var(--ink-faint)] mb-1">Company Entity:</label>
               <input
+                id="app-company"
                 type="text"
                 required
                 value={company}
@@ -95,8 +96,9 @@ export const ApplicationTracker: React.FC<ApplicationTrackerProps> = ({
               />
             </div>
             <div>
-              <label className="block uppercase tracking-wider text-[var(--ink-faint)] mb-1">Role Title:</label>
+              <label htmlFor="app-role" className="block uppercase tracking-wider text-[var(--ink-faint)] mb-1">Role Title:</label>
               <input
+                id="app-role"
                 type="text"
                 required
                 value={role}
@@ -106,8 +108,9 @@ export const ApplicationTracker: React.FC<ApplicationTrackerProps> = ({
               />
             </div>
             <div>
-              <label className="block uppercase tracking-wider text-[var(--ink-faint)] mb-1">ATS Fit Score:</label>
+              <label htmlFor="app-fitscore" className="block uppercase tracking-wider text-[var(--ink-faint)] mb-1">ATS Fit Score:</label>
               <input
+                id="app-fitscore"
                 type="number"
                 min="0"
                 max="100"

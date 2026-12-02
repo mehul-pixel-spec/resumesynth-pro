@@ -1,6 +1,7 @@
 import React, {
   type ComponentPropsWithoutRef,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -94,7 +95,10 @@ export const SmoothInput: React.FC<SmoothInputProps> = ({
   };
 
   const updateCaretRef = useRef(updateCaretFromInput);
-  updateCaretRef.current = updateCaretFromInput;
+
+  useLayoutEffect(() => {
+    updateCaretRef.current = updateCaretFromInput;
+  }, [updateCaretFromInput]);
 
   useEffect(() => {
     const input = inputRef.current;

@@ -85,7 +85,9 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
     if (skipOnSessionRepeat) {
       try {
         sessionStorage.setItem('resumesynth_splash_seen', 'true');
-      } catch {}
+      } catch (_e) {
+        // ignore sessionStorage errors
+      }
     }
 
     // Wait for the exit animation (500ms) before unmounting

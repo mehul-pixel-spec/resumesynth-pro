@@ -34,7 +34,7 @@ export const PreviewPage: React.FC<PreviewPageProps> = ({
       <ResumeEditorLivePreview
         resumeText={resumeText}
         onResumeTextChange={onResumeTextChange}
-        keywordsToHighlight={analysisResult.matched.map((m: any) => m.term)}
+        _keywordsToHighlight={analysisResult.matched.map((m: any) => m.term)}
         onExport={onExport}
         activeTemplate={activeTemplate}
         onSelectTemplate={onSelectTemplate}

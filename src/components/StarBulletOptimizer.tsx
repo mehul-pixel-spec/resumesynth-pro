@@ -67,7 +67,7 @@ export const StarBulletOptimizer: React.FC<StarBulletOptimizerProps> = ({ analys
               Original Task Statement (Passive):
             </span>
             <p className="font-serif italic text-sm text-[var(--ink-muted)] leading-relaxed">
-              "Worked on backend microservices and helped team speed up database query performance with Docker and caching."
+              &ldquo;Worked on backend microservices and helped team speed up database query performance with Docker and caching.&rdquo;
             </p>
           </div>
           <div className="pt-4 border-t paper-border text-[11px] font-mono text-[var(--vermilion)] mt-4">
@@ -115,16 +115,18 @@ export const StarBulletOptimizer: React.FC<StarBulletOptimizerProps> = ({ analys
 
       {/* Interactive Controls Bar: Verb and Metric Controls */}
       <div className="border paper-border p-4 bg-[var(--paper-subtle)] grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-        <div>
-          <label className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] mb-2 font-semibold">
+        <fieldset>
+          <legend className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] mb-2 font-semibold">
             Choose Executive Action Verb:
-          </label>
-          <div className="flex flex-wrap gap-1.5">
+          </legend>
+          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Executive action verbs">
             {actionVerbOptions.map(verb => (
               <button
                 key={verb}
                 type="button"
                 onClick={() => setCustomAction(verb)}
+                role="radio"
+                aria-checked={customAction === verb}
                 className={`px-2.5 py-1 text-xs font-mono border cursor-pointer transition ${
                   customAction === verb
                     ? 'border-[var(--ink-solid)] bg-[var(--ink-solid)] text-[var(--paper-bg)] font-semibold'
@@ -135,7 +137,7 @@ export const StarBulletOptimizer: React.FC<StarBulletOptimizerProps> = ({ analys
               </button>
             ))}
           </div>
-        </div>
+        </fieldset>
 
         <div>
           <label htmlFor="metric-select" className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)] mb-2 font-semibold">

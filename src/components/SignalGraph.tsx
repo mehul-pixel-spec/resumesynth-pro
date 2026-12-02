@@ -192,7 +192,6 @@ export const SignalGraph: React.FC<SignalGraphProps> = ({ analysis }) => {
             type="button"
             role="tab"
             aria-selected={viewMode === 'bar'}
-            aria-pressed={viewMode === 'bar'}
             onClick={() => setViewMode('bar')}
             onKeyDown={(e) => e.key === 'Enter' && setViewMode('bar')}
             className={`min-h-[36px] px-4 py-1.5 rounded-md text-xs font-mono font-medium transition cursor-pointer flex items-center gap-1.5 ${
@@ -208,7 +207,6 @@ export const SignalGraph: React.FC<SignalGraphProps> = ({ analysis }) => {
             type="button"
             role="tab"
             aria-selected={viewMode === 'donut'}
-            aria-pressed={viewMode === 'donut'}
             onClick={() => setViewMode('donut')}
             onKeyDown={(e) => e.key === 'Enter' && setViewMode('donut')}
             className={`min-h-[36px] px-4 py-1.5 rounded-md text-xs font-mono font-medium transition cursor-pointer flex items-center gap-1.5 ${
@@ -238,9 +236,10 @@ export const SignalGraph: React.FC<SignalGraphProps> = ({ analysis }) => {
                 const color = getScoreColor(d.value);
                 const isHovered = hoveredIndex === i || focusedIndex === i;
                 return (
-                  <article
+                  <button
                     key={d.id}
-                    className={`group relative p-4 rounded-lg border transition-colors ${
+                    type="button"
+                    className={`group relative p-4 rounded-lg border transition-colors text-left ${
                       isHovered ? 'bg-[var(--paper-subtle)] border-[var(--ink-muted)]/30' : 'border-[var(--paper-border)]'
                     }`}
                     role="listitem"
@@ -250,7 +249,6 @@ export const SignalGraph: React.FC<SignalGraphProps> = ({ analysis }) => {
                     onFocus={() => setFocusedIndex(i)}
                     onBlur={() => setFocusedIndex(null)}
                     onKeyDown={(e) => handleKeyDown(e, i)}
-                    tabIndex={0}
                   >
                     {/* Category Header */}
                     <div className="flex items-center justify-between gap-3 mb-2">
@@ -290,7 +288,7 @@ export const SignalGraph: React.FC<SignalGraphProps> = ({ analysis }) => {
                     <div className="mt-2 text-xs text-[var(--ink-muted)] leading-relaxed">
                       <span className="font-mono">{d.detail}</span>
                     </div>
-                  </article>
+                  </button>
                 );
               })}
             </div>
@@ -343,7 +341,20 @@ export const SignalGraph: React.FC<SignalGraphProps> = ({ analysis }) => {
                 {/* Segments */}
                 <svg width={DONUT_SIZE} height={DONUT_SIZE} viewBox={`0 0 ${DONUT_SIZE} ${DONUT_SIZE}`} role="img" aria-label={`Donut chart showing score distribution. Overall: ${analysis.overall}%`}>
                   {donutSegments.map((seg, i) => (
-                    <g key={seg.id}>
+                    <g
+                      key={seg.id}
+                      role="graphics-symbol"
+                      aria-label={`${seg.label}: ${seg.value}%`}
+                      onMouseEnter={() => setHoveredIndex(i)}
+                      onMouseLeave={() => setHoveredIndex(null)}
+                      onFocus={() => setFocusedIndex(i)}
+                      onBlur={() => setFocusedIndex(null)}
+                      onKeyDown={(e) => handleKeyDown(e, i)}
+                      tabIndex={0}
+                      style={{
+                        cursor: 'pointer'
+                      }}
+                    >
                       <path
                         d={seg.d}
                         fill={seg.color}
@@ -351,14 +362,6 @@ export const SignalGraph: React.FC<SignalGraphProps> = ({ analysis }) => {
                         stroke="var(--paper-surface)"
                         strokeWidth={1}
                         filter="drop-shadow(0 1px 2px rgba(0,0,0,0.1))"
-                        onMouseEnter={() => setHoveredIndex(i)}
-                        onMouseLeave={() => setHoveredIndex(null)}
-                        onFocus={() => setFocusedIndex(i)}
-                        onBlur={() => setFocusedIndex(null)}
-                        onKeyDown={(e) => handleKeyDown(e, i)}
-                        tabIndex={0}
-                        role="graphics-symbol"
-                        aria-label={`${seg.label}: ${seg.value}%`}
                         style={{
                           transformOrigin: `${DONUT_SIZE / 2}px ${DONUT_SIZE / 2}px`,
                           transition: prefersReducedMotion ? 'none' : 'opacity 150ms ease, transform 150ms ease',

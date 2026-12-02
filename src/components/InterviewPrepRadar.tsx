@@ -79,14 +79,14 @@ export const InterviewPrepRadar: React.FC<InterviewPrepRadarProps> = ({ question
           </span>
 
           {questions.map((q, idx) => (
-            <div
+            <button
               key={q.id}
               onClick={() => {
                 setSelectedIdx(idx);
                 setTimerSeconds(120);
                 setIsTimerRunning(false);
               }}
-              className={`p-3 border text-xs cursor-pointer transition ${
+              className={`p-3 border text-xs cursor-pointer transition w-full text-left ${
                 selectedIdx === idx
                   ? 'border-2 border-[var(--ink-solid)] paper-surface font-semibold shadow-xs'
                   : 'paper-border bg-[var(--paper-subtle)] text-[var(--ink-muted)] hover:border-[var(--ink-muted)]'
@@ -99,7 +99,7 @@ export const InterviewPrepRadar: React.FC<InterviewPrepRadarProps> = ({ question
               <p className="font-serif line-clamp-2 text-[var(--ink-solid)]">
                 {q.question}
               </p>
-            </div>
+            </button>
           ))}
         </div>
 
@@ -110,7 +110,7 @@ export const InterviewPrepRadar: React.FC<InterviewPrepRadarProps> = ({ question
               Active Question #{selectedIdx + 1} · {activeQuestion.category}
             </span>
             <h3 className="font-serif text-lg font-bold text-[var(--ink-solid)] mt-2 leading-relaxed">
-              "{activeQuestion.question}"
+              &ldquo;{activeQuestion.question}&rdquo;
             </h3>
           </div>
 

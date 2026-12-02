@@ -99,12 +99,13 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
           const isHovered = hoveredId === tpl.id;
 
           return (
-            <div
+            <button
               key={tpl.id}
+              type="button"
               onMouseEnter={() => setHoveredId(tpl.id)}
               onMouseLeave={() => setHoveredId(null)}
               onClick={() => onSelectTemplate(tpl.id)}
-              className={`border p-4 sm:p-5 flex flex-col justify-between transition-all cursor-pointer relative group ${
+              className={`border p-4 sm:p-5 flex flex-col justify-between transition-all cursor-pointer relative group text-left ${
                 isSelected
                   ? 'border-2 border-[var(--vermilion)] paper-surface shadow-sm'
                   : 'paper-border bg-[var(--paper-subtle)] hover:border-[var(--ink-muted)] hover:bg-[var(--paper-surface)]'
@@ -161,7 +162,7 @@ export const TemplateGallery: React.FC<TemplateGalleryProps> = ({
                   </span>
                 </div>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

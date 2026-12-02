@@ -1,4 +1,3 @@
-import { StoredAccount, UserProfile } from './types';
 
 export const CURRENT_TERMS_VERSION = "2026.11";
 
@@ -63,7 +62,8 @@ export function recordFailedAttempt(email: string): { blocked: boolean; waitSeco
   try {
     const raw = localStorage.getItem(key);
     const data = raw ? JSON.parse(raw) : { count: 0, blockedUntil: 0 };
-    data.count += 1;
+    const newCount = data.count + 1;
+    data.count = newCount;
 
     // After 5 failed attempts, lock out for 60 seconds
     if (data.count >= 5) {
@@ -83,5 +83,7 @@ export function resetRateLimit(email: string): void {
   const key = `resumesynth_ratelimit_${email.toLowerCase()}`;
   try {
     localStorage.removeItem(key);
-  } catch {}
+  } catch (_e) {
+    // ignore
+  }
 }

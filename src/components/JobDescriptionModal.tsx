@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { X, FileText, Trash2, RefreshCw, Copy, Tag, LayoutTemplate } from 'lucide-react';
+import { X, Trash2, RefreshCw, Copy, Tag, LayoutTemplate } from 'lucide-react';
 import { countWords } from '../utils/atsEngine';
 import { PRESETS } from '../data/presets';
 
@@ -297,7 +297,7 @@ export const JobDescriptionModal: React.FC<JobDescriptionModalProps> = ({
             onChange={(e) => setLocalText(e.target.value)}
             placeholder="Paste your target job requirements, qualifications, and role responsibilities here..."
             className="w-full flex-1 p-5 rounded-lg bg-transparent border paper-border text-xs font-mono text-[var(--ink-solid)] leading-relaxed resize-none focus:outline-none focus:border-[var(--vermilion)] focus:ring-1 focus:ring-[var(--vermilion)] overflow-y-auto"
-            autoFocus
+            ref={(el) => { if (el && isOpen) el.focus(); }}
           />
         </div>
 
