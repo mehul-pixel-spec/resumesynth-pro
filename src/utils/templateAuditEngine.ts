@@ -56,13 +56,24 @@ function normalizeText(text: string): string {
     .trim();
 }
 
+const MAX_PDF_PAGES = 100;
+
 function extractTextFromFile(file: File): Promise<{
   text: string;
   method: 'direct' | 'mammoth' | 'pdfjs' | 'failed' | 'manual';
   note?: string;
 }> {
   return new Promise((resolve) => {
-    const format = file.name.split('.').pop()?.toLowerCase() as 'pdf' | 'docx' | 'txt' | 'md';
+    const extension = file.name.split('.').pop()?.toLowerCase();
+
+    // Validate file format first
+    const validFormats: ('pdf' | 'docx' | 'txt' | 'md')[] = ['pdf', 'docx', 'txt', 'md'];
+    const format = validFormats.includes(extension as any) ? extension as 'pdf' | 'docx' | 'txt' | 'md' : null;
+
+    if (!format) {
+      resolve({ text: '', method: 'failed', note: `Unsupported file format. Accepted: ${validFormats.join(', ').toUpperCase()}` });
+      return;
+    }
 
     if (format === 'txt' || format === 'md') {
       const reader = new FileReader();
@@ -90,7 +101,7 @@ function extractTextFromFile(file: File): Promise<{
                 note: result.messages.length > 0 ? result.messages.map((m) => m.message).join('; ') : undefined,
               });
             } catch (err) {
-              resolve({ text: '', method: 'failed', note: 'DOCX parsing failed' });
+              resolve({ text: '', method: 'failed', note: 'DOCX parsing failed: ' + ((err as Error)?.message || 'Unknown error') });
             }
           };
           reader.onerror = () => {
@@ -105,39 +116,84 @@ function extractTextFromFile(file: File): Promise<{
     }
 
     if (format === 'pdf') {
-      // Use pdfjs-dist
-      import('pdfjs-dist')
-        .then((pdfjsLib) => {
-          // Configure worker
-          pdfjsLib.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.js`;
+      // Use pdfjs-dist with proper ESM import and CDN worker
+      import('pdfjs-dist/build/pdf.mjs')
+        .then(async (pdfjsLib) => {
+          // Use stable CDN worker URL (version-pinned for reliability)
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.worker.min.js';
 
           const reader = new FileReader();
           reader.onload = async (e) => {
             try {
               const arrayBuffer = e.target?.result as ArrayBuffer;
-              const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+              const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+
+              // Check for encrypted/password-protected PDFs
+              const pdf = await loadingTask.promise;
+
+              // Page limit safety check
+              if (pdf.numPages > MAX_PDF_PAGES) {
+                resolve({
+                  text: '',
+                  method: 'failed',
+                  note: `PDF has ${pdf.numPages} pages. Maximum supported: ${MAX_PDF_PAGES} pages.`,
+                });
+                return;
+              }
+
               let fullText = '';
+              let failedPages: number[] = [];
 
               for (let i = 1; i <= pdf.numPages; i++) {
-                const page = await pdf.getPage(i);
-                const content = await page.getTextContent();
-                const pageText = content.items
-                  .map((item: any) => ('str' in item ? item.str : ''))
-                  .join(' ');
-                fullText += pageText + '\n';
+                try {
+                  const page = await pdf.getPage(i);
+                  const content = await page.getTextContent();
+                  // Use proper item type checking
+                  const pageText = content.items
+                    .map((item: any) => 'str' in item && typeof item.str === 'string' ? item.str : '')
+                    .join(' ');
+                  fullText += pageText + '\n';
+                } catch (pageErr) {
+                  console.warn(`Page ${i} extraction failed, continuing with next page`);
+                  failedPages.push(i);
+                }
               }
+
+              // Provide extraction status note
+              const extractionNote = failedPages.length > 0
+                ? `Warning: ${failedPages.length} page(s) failed extraction (pages: ${failedPages.slice(0, 5).join(', ')}...)`
+                : undefined;
 
               if (fullText.trim().length < 50) {
                 resolve({
                   text: fullText,
                   method: 'pdfjs',
-                  note: 'Warning: Very little text extracted. PDF may be image-based or have complex layout.',
+                  note: extractionNote || 'Warning: Very little text extracted. PDF may be image-based or have complex layout.',
                 });
               } else {
-                resolve({ text: fullText, method: 'pdfjs' });
+                resolve({
+                  text: fullText,
+                  method: 'pdfjs',
+                  note: extractionNote,
+                });
               }
             } catch (err) {
-              resolve({ text: '', method: 'failed', note: 'PDF parsing failed' });
+              const errorMsg = (err as Error)?.message || 'Unknown error';
+
+              // Check for password-protected PDF
+              if (errorMsg.toLowerCase().includes('invalid password') || errorMsg.includes('decrypt')) {
+                resolve({
+                  text: '',
+                  method: 'failed',
+                  note: 'PDF is password-protected. Password-protected PDFs are not supported. Please remove the password and try again.'
+                });
+              } else {
+                resolve({
+                  text: '',
+                  method: 'failed',
+                  note: `PDF parsing failed: ${errorMsg}`
+                });
+              }
             }
           };
           reader.onerror = () => {
@@ -145,8 +201,9 @@ function extractTextFromFile(file: File): Promise<{
           };
           reader.readAsArrayBuffer(file);
         })
-        .catch(() => {
-          resolve({ text: '', method: 'failed', note: 'Failed to load PDF parser' });
+        .catch((err) => {
+          const errorMsg = (err as Error)?.message || 'Unknown error';
+          resolve({ text: '', method: 'failed', note: `Failed to load PDF parser: ${errorMsg}` });
         });
       return;
     }

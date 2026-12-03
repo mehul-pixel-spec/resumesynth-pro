@@ -335,7 +335,41 @@ export const ResumeTemplateAudit: React.FC<ResumeTemplateAuditProps> = ({
     );
   }
 
-  // File uploaded - show audit results
+  // File uploaded - show audit results (need to wait for auditResult)
+  if (!auditResult && isProcessing) {
+    return (
+      <section
+        id="template-audit"
+        aria-labelledby="template-audit-heading"
+        className="py-8 sm:py-10 border-t paper-border"
+      >
+        <div className="max-w-4xl mx-auto">
+          <header className="mb-6">
+            <span className="font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)]">
+              Template Diagnostics
+            </span>
+            <h2 id="template-audit-heading" className="font-serif text-2xl sm:text-3xl font-bold text-[var(--ink-solid)] mt-1">
+              Resume Template Audit
+            </h2>
+          </header>
+
+          {/* Loading state */}
+          <div className="text-center py-12">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4">
+              <Loader2 className="w-8 h-8 text-[var(--ink-muted)] animate-spin" aria-hidden="true" />
+            </div>
+            <h3 className="font-serif text-lg font-semibold text-[var(--ink-solid)] mb-2">
+              Processing...
+            </h3>
+            <p className="text-[var(--ink-muted)]">
+              Extracting text from {uploadedFile?.name || 'file'} and running ATS analysis...
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const { overallReadiness, categoryScores, issues, extractedText, wordCount, characterCount, detectedSections, missingSections, roleAlignmentScore, roleAlignmentExplanation } = auditResult!;
 
   const highSeverityIssues = issues.filter(i => i.severity === 'high').length;
