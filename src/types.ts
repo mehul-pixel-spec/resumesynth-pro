@@ -123,6 +123,36 @@ export interface UploadedResumeTemplate {
   extractionNote?: string;
 }
 
+// Template audit result with overall readiness and category scores
+export interface TemplateAuditResult {
+  overallReadiness: number;
+  categoryScores: TemplateAuditCategoryScore[];
+  issues: TemplateAuditIssue[];
+  extractedText: string;
+  wordCount: number;
+  characterCount: number;
+  detectedSections: string[];
+  missingSections: string[];
+  roleAlignmentScore: number;
+  roleAlignmentExplanation: string;
+}
+
+// State for shared template audit context
+export interface TemplateAuditState {
+  uploadedTemplate: UploadedResumeTemplate | null;
+  auditResult: TemplateAuditResult | null;
+  isProcessing: boolean;
+  extractionStatus: 'idle' | 'processing' | 'success' | 'warning' | 'error';
+  error: string | null;
+  setUploadedTemplate: (template: UploadedResumeTemplate | null) => void;
+  setAuditResult: (result: TemplateAuditResult | null) => void;
+  setIsProcessing: (processing: boolean) => void;
+  setExtractionStatus: (status: 'idle' | 'processing' | 'success' | 'warning' | 'error') => void;
+  setError: (error: string | null) => void;
+  resetTemplateAudit: () => void;
+}
+
+// Individual issue item from template audit
 export interface TemplateAuditIssue {
   id: string;
   severity: TemplateAuditSeverity;
@@ -135,25 +165,13 @@ export interface TemplateAuditIssue {
   confidence: TemplateAuditConfidence;
 }
 
+// Category score breakdown
 export interface TemplateAuditCategoryScore {
   category: TemplateAuditCategory;
   score: number;
   maxScore: number;
   label: string;
   explanation: string;
-}
-
-export interface TemplateAuditResult {
-  overallReadiness: number;
-  categoryScores: TemplateAuditCategoryScore[];
-  issues: TemplateAuditIssue[];
-  extractedText: string;
-  wordCount: number;
-  characterCount: number;
-  detectedSections: string[];
-  missingSections: string[];
-  roleAlignmentScore: number;
-  roleAlignmentExplanation: string;
 }
 
 export type PreviewTemplate = 'modern' | 'minimal' | 'ats_classic' | 'executive';

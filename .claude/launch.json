@@ -4,9 +4,9 @@
     {
       "name": "resumesynth-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--port", "3000"],
-      "port": 3000,
-      "url": "http://localhost:3000"
+      "runtimeArgs": ["run", "dev", "--", "--port", "3002"],
+      "port": 3002,
+      "url": "http://localhost:3002"
     }
   ]
 }

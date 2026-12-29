@@ -1,6 +1,5 @@
 import React from 'react';
 import { InputWorkspace } from '../components/InputWorkspace';
-import { ResumeTemplateAudit } from '../components/ResumeTemplateAudit';
 import { ScoreRing } from '../components/ScoreRing';
 import { VocabularyGapMap } from '../components/VocabularyGapMap';
 import { StarBulletOptimizer } from '../components/StarBulletOptimizer';
@@ -9,6 +8,9 @@ import { TemplateGallery } from '../components/TemplateGallery';
 import { ResumeEditorLivePreview } from '../components/ResumeEditorLivePreview';
 import { InterviewPrepRadar } from '../components/InterviewPrepRadar';
 import { ApplicationTracker } from '../components/ApplicationTracker';
+import { ArrowRight, FileText, Loader2 } from 'lucide-react';
+import { clsx } from 'clsx';
+import { useTemplateAudit } from '../context/TemplateAuditContext';
 
 interface WorkspacePageProps {
   // Preset & Editor State
@@ -29,9 +31,6 @@ interface WorkspacePageProps {
   // Template State
   activeTemplate: 'editorial' | 'compact' | 'classic';
   onSelectTemplate: (id: string) => void;
-  // Resume Template Audit
-  uploadedTemplate: any;
-  onImportResume: (text: string) => void;
   // Applications Tracker
   applications: any[];
   onAddApplication: (newApp: any) => void;
@@ -55,13 +54,25 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
   interviewQuestions,
   activeTemplate,
   onSelectTemplate,
-  uploadedTemplate,
-  onImportResume,
   applications,
   onAddApplication,
   onUpdateAppStatus,
   onDeleteApplication
 }) => {
+  const {
+    uploadedTemplate,
+    auditResult,
+    isProcessing,
+    extractionStatus,
+    error: ctxError,
+    setUploadedTemplate,
+    setAuditResult,
+    setIsProcessing,
+    setExtractionStatus,
+    setError,
+    resetTemplateAudit,
+  } = useTemplateAudit();
+
   return (
     <div className="space-y-12 sm:space-y-16">
       {/* Section 2: Input Corpus Drafting Desk */}
@@ -76,13 +87,52 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
         isAnalyzing={isAnalyzing}
       />
 
-      {/* Section 2.5: Resume Template Audit */}
-      <ResumeTemplateAudit
-        jobDescription={jobDescription}
-        targetRole={targetRole}
-        resumeText={resumeText}
-        onImportResume={onImportResume}
-      />
+      {/* Section 2.5: Resume Template Audit - Import Controls Only */}
+      {uploadedTemplate && (
+        <div
+          className="py-8 sm:py-10 border-t paper-border"
+          style={{ maxWidth: '480px', margin: '0 auto' }}
+        >
+          <div className="max-w-4xl mx-auto">
+            {/* Import Button */}
+            {onResumeChange && auditResult && (
+              <div className="mt-6 pt-6 border-t paper-border">
+                <button
+                  onClick={() => onResumeChange(auditResult.extractedText)}
+                  disabled={isProcessing}
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[var(--vermilion)] text-white font-mono text-xs uppercase tracking-wider font-bold hover:opacity-95 active:scale-[0.98] transition-colors flex items-center gap-2 justify-center"
+                >
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="w-4 h-4" aria-hidden="true" />
+                      Importing...
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="w-4 h-4" aria-hidden="true" />
+                      Import Extracted Text to Resume Workspace
+                    </>
+                  )}
+                </button>
+                <p className="text-xs text-[var(--ink-muted)] text-center mt-2">
+                  This will replace the current resume text. Your existing text will be preserved until you confirm.
+                </p>
+              </div>
+            )}
+
+            {/* View on Dashboard Link */}
+            <div className="mt-6 text-center">
+              <a
+                href="/dashboard"
+                className="inline-flex items-center gap-2 text-[var(--vermilion)] font-mono text-sm uppercase tracking-wider hover:underline"
+              >
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                View Template Audit on Dashboard
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Section 3: Diagnostic Composite Ledger */}
       <ScoreRing
