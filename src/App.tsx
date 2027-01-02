@@ -26,7 +26,6 @@ import { ApplicationTracker } from './components/ApplicationTracker';
 import { ExportModal } from './components/ExportModal';
 import { SocialProofAndFaq } from './components/SocialProofAndFaq';
 import { TemplateGallery } from './components/TemplateGallery';
-import { ResumeTemplateAudit } from './components/ResumeTemplateAudit';
 import { SplashScreen } from './components/ui/SplashScreen';
 
 // Page Components
@@ -38,10 +37,14 @@ import { TemplatesPage } from './pages/TemplatesPage';
 import { PreviewPage } from './pages/PreviewPage';
 import { InterviewPrepPage } from './pages/InterviewPrepPage';
 import { ApplicationsPage } from './pages/ApplicationsPage';
+import { AiAgentPage } from './pages/AiAgentPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 // App Shell
 import { AppShell } from './app/AppShell';
+
+// Template Audit Provider for shared state across routes
+import { TemplateAuditProvider } from './context/TemplateAuditContext';
 
 // Context for sharing state across routes
 interface AppContextType {
@@ -133,8 +136,6 @@ const WorkspacePageWrapper: React.FC = () => {
       interviewQuestions={ctx.interviewQuestions}
       activeTemplate={ctx.activeTemplate}
       onSelectTemplate={ctx.setActiveTemplate}
-      uploadedTemplate={ctx.uploadedTemplate}
-      onImportResume={ctx.onImportResume}
       applications={ctx.applications}
       onAddApplication={ctx.onAddApplication}
       onUpdateAppStatus={ctx.onUpdateAppStatus}
@@ -209,6 +210,20 @@ const ApplicationsPageWrapper: React.FC = () => {
       onAddApplication={ctx.onAddApplication}
       onUpdateAppStatus={ctx.onUpdateAppStatus}
       onDeleteApplication={ctx.onDeleteApplication}
+    />
+  );
+};
+
+const AiAgentPageWrapper: React.FC = () => {
+  const ctx = useAppContext();
+  return (
+    <AiAgentPage
+      resumeText={ctx.resumeText}
+      jobDescription={ctx.jobDescription}
+      targetRole={ctx.targetRole}
+      setResumeText={ctx.setResumeText}
+      setJobDescription={ctx.setJobDescription}
+      setTargetRole={ctx.setTargetRole}
     />
   );
 };
@@ -444,7 +459,7 @@ const MainAppContent: React.FC = () => {
             element: <TemplatesPageWrapper />,
           },
           {
-            path: 'preview',
+            path: 'preview/:id',
             element: <PreviewPageWrapper />,
           },
           {
@@ -454,6 +469,10 @@ const MainAppContent: React.FC = () => {
           {
             path: 'applications',
             element: <ApplicationsPageWrapper />,
+          },
+          {
+            path: 'ai-agent',
+            element: <AiAgentPageWrapper />,
           },
           {
             path: '*',
@@ -511,7 +530,9 @@ const MainAppContent: React.FC = () => {
 export const AppRouter: React.FC = () => {
   return (
     <AuthProvider>
-      <MainAppContent />
+      <TemplateAuditProvider>
+        <MainAppContent />
+      </TemplateAuditProvider>
     </AuthProvider>
   );
 };

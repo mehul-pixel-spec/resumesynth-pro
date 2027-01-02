@@ -6,7 +6,8 @@ import {
   Eye,
   HelpCircle,
   Briefcase,
-  Home
+  Home,
+  Bot
 } from 'lucide-react';
 import { LucideIcon } from 'lucide-react';
 
@@ -72,6 +73,12 @@ export const MAIN_NAV_ITEMS: MainNavItem[] = [
     label: 'Applications',
     href: '/applications',
     icon: Briefcase
+  },
+  {
+    id: 'ai-agent',
+    label: 'AI Agent',
+    href: '/ai-agent',
+    icon: Bot
   },
 ];
 
